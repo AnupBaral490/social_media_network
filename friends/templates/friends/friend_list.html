@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Friends - Social Network{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <h2 class="mb-4"><i class="bi bi-people-fill"></i> My Friends</h2>
+        
+        {% if friends %}
+            <div class="row">
+                {% for friend in friends %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">
+                                    <i class="bi bi-person-circle"></i> {{ friend.username }}
+                                </h5>
+                                {% if friend.first_name or friend.last_name %}
+                                    <p class="text-muted">
+                                        {{ friend.first_name }} {{ friend.last_name }}
+                                    </p>
+                                {% endif %}
+                                <a href="{% url 'friends:user_profile' friend.id %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-person-badge"></i> View Profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5>No friends yet!</h5>
+                    <p class="text-muted">Start making friends by visiting the <a href="{% url 'friends:user_list' %}">Find Friends</a> page.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+

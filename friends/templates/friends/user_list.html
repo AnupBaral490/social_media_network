@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Friends - Social Network{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <h2 class="mb-4"><i class="bi bi-people"></i> Find Friends</h2>
+
+        <!-- Received Friend Requests -->
+        {% if received_requests %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="bi bi-envelope-heart"></i> Friend Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% for request in received_requests %}
+                        <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                            <div>
+                                <h6 class="mb-1">
+                                    <i class="bi bi-person-circle"></i> {{ request.from_user.username }}
+                                </h6>
+                                <small class="text-muted">Sent {{ request.created_at|timesince }} ago</small>
+                            </div>
+                            <div>
+                                <a href="{% url 'friends:accept_request' request.id %}" class="btn btn-sm btn-success">
+                                    <i class="bi bi-check-circle"></i> Accept
+                                </a>
+                                <a href="{% url 'friends:reject_request' request.id %}" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-x-circle"></i> Reject
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- All Users -->
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-person-plus"></i> All Users</h5>
+            </div>
+            <div class="card-body">
+                {% if users_with_posts %}
+                    {% for item in users_with_posts %}
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="mb-1">
+                                            <i class="bi bi-person-circle"></i> {{ item.user.username }}
+                                        </h5>
+                                        {% if item.user.first_name or item.user.last_name %}
+                                            <small class="text-muted">
+                                                {{ item.user.first_name }} {{ item.user.last_name }}
+                                            </small>
+                                        {% endif %}
+                                        <div class="mt-2">
+                                            <small class="text-muted">
+                                                <i class="bi bi-file-post"></i> {{ item.post_count }} Post{{ item.post_count|pluralize }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        {% if item.user.id in sent_requests %}
+                                            <button class="btn btn-sm btn-secondary" disabled>
+                                                <i class="bi bi-clock"></i> Request Sent
+                                            </button>
+                                        {% else %}
+                                            <a href="{% url 'friends:send_request' item.user.id %}" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-person-plus"></i> Add Friend
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                {% if item.posts %}
+                                    <hr>
+                                    <h6 class="mb-3"><i class="bi bi-images"></i> Recent Posts</h6>
+                                    <div class="row">
+                                        {% for post in item.posts %}
+                                            <div class="col-md-12 mb-3">
+                                                <div class="card border">
+                                                    <div class="card-body p-3">
+                                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                                            <small class="text-muted">
+                                                                <i class="bi bi-clock"></i> {{ post.created_at|timesince }} ago
+                                                            </small>
+                                                        </div>
+                                                        {% if post.content %}
+                                                            <p class="mb-2" style="font-size: 0.9rem;">
+                                                                {{ post.content|truncatewords:30|linebreaks }}
+                                                            </p>
+                                                        {% endif %}
+                                                        {% if post.image %}
+                                                            <div class="mt-2">
+                                                                <img src="{{ post.image.url }}" alt="Post image" class="img-fluid rounded" style="max-height: 200px; width: auto;">
+                                                            </div>
+                                                        {% endif %}
+                                                        <div class="mt-2">
+                                                            <small class="text-muted">
+                                                                <i class="bi bi-heart"></i> {{ post.like_count }} Like{{ post.like_count|pluralize }} | 
+                                                                <i class="bi bi-chat"></i> {{ post.comment_count }} Comment{{ post.comment_count|pluralize }}
+                                                            </small>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% if item.post_count > 3 %}
+                                        <div class="text-center mt-2">
+                                            <small class="text-muted">
+                                                Showing 3 of {{ item.post_count }} posts
+                                            </small>
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="alert alert-info mb-0">
+                                        <small><i class="bi bi-info-circle"></i> This user hasn't posted anything yet.</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">No users to display. Everyone is your friend!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
