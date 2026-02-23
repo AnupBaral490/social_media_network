@@ -10,6 +10,10 @@ urlpatterns = [
     path('reject_request/<int:request_id>/', views.reject_friend_request, name='reject_request'),
     path('friends/', views.friend_list, name='friend_list'),
     path('profile/<int:user_id>/', views.user_profile, name='user_profile'),
+    path('unfriend/<int:user_id>/', views.unfriend_user, name='unfriend'),
+    path('block/<int:user_id>/', views.block_user, name='block'),
+    path('unblock/<int:user_id>/', views.unblock_user, name='unblock'),
+    path('pending-requests/', views.pending_requests, name='pending_requests'),
 ]
 
 

@@ -27,9 +27,15 @@ class Friendship(models.Model):
     user1 = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friendships1')
     user2 = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friendships2')
     created_at = models.DateTimeField(auto_now_add=True)
+    blocked_by_user1 = models.BooleanField(default=False)  # user1 blocked user2
+    blocked_by_user2 = models.BooleanField(default=False)  # user2 blocked user1
 
     class Meta:
         unique_together = ['user1', 'user2']
 
     def __str__(self):
         return f"{self.user1.username} <-> {self.user2.username}"
+    
+    def is_blocked(self):
+        """Check if friendship is blocked by either user"""
+        return self.blocked_by_user1 or self.blocked_by_user2

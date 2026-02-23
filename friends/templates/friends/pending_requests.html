@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Friend Requests - Social Network{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-clock-history" style="color: #14b8a6;"></i> Friend Requests</h2>
+
+    <div class="row">
+        <!-- Received Requests -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm" style="border-radius: 15px; border: 2px solid #14b8a6;">
+                <div class="card-header" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); border-radius: 13px 13px 0 0;">
+                    <h5 class="mb-0"><i class="bi bi-inbox"></i> Received Requests <span class="badge" style="background-color: rgba(255,255,255,0.3);">{{ received_requests.count }}</span></h5>
+                </div>
+                <div class="card-body">
+                    {% if received_requests %}
+                        {% for request in received_requests %}
+                            <div class="d-flex justify-content-between align-items-center p-3 mb-3" style="border: 1px solid #e0e0e0; border-radius: 12px; background-color: #f0fdfa;">
+                                <div class="d-flex align-items-center gap-3" style="flex-grow: 1;">
+                                    <!-- Profile Picture -->
+                                    {% if request.from_user.profile_picture %}
+                                        <a href="{% url 'friends:user_profile' request.from_user.id %}">
+                                            <img src="{{ request.from_user.profile_picture.url }}" alt="{{ request.from_user.username }}" class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover; border: 2px solid #14b8a6;">
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'friends:user_profile' request.from_user.id %}">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; text-decoration: none;">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                        </a>
+                                    {% endif %}
+                                    
+                                    <div>
+                                        <h6 class="mb-1" style="color: #333; font-weight: 600;">
+                                            <a href="{% url 'friends:user_profile' request.from_user.id %}" class="text-decoration-none" style="color: #14b8a6;">{{ request.from_user.username }}</a>
+                                        </h6>
+                                        <small class="text-muted"><i class="bi bi-clock"></i> {{ request.created_at|timesince }} ago</small>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 mb-3">
+                                <a href="{% url 'friends:accept_request' request.id %}" class="btn btn-sm" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border: none; border-radius: 10px; font-weight: 600;">
+                                    <i class="bi bi-check-circle"></i> Accept Request
+                                </a>
+                                <a href="{% url 'friends:reject_request' request.id %}" class="btn btn-sm btn-outline-danger" style="border-radius: 10px; font-weight: 600;">
+                                    <i class="bi bi-x-circle"></i> Reject Request
+                                </a>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox" style="font-size: 3rem; color: #14b8a6; opacity: 0.3; display: block; margin-bottom: 15px;"></i>
+                            <h6 style="color: #333;">No received requests!</h6>
+                            <small class="text-muted">You don't have any pending friend requests.</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sent Requests -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm" style="border-radius: 15px; border: 2px solid #8b5cf6;">
+                <div class="card-header" style="background: linear-gradient(135deg, #8b5cf6 0%, #14b8a6 100%); border-radius: 13px 13px 0 0;">
+                    <h5 class="mb-0"><i class="bi bi-send"></i> Sent Requests <span class="badge" style="background-color: rgba(255,255,255,0.3);">{{ sent_requests.count }}</span></h5>
+                </div>
+                <div class="card-body">
+                    {% if sent_requests %}
+                        {% for request in sent_requests %}
+                            <div class="d-flex justify-content-between align-items-center p-3 mb-3" style="border: 1px solid #e0e0e0; border-radius: 12px; background-color: #f3f0ff;">
+                                <div class="d-flex align-items-center gap-3" style="flex-grow: 1;">
+                                    <!-- Profile Picture -->
+                                    {% if request.to_user.profile_picture %}
+                                        <a href="{% url 'friends:user_profile' request.to_user.id %}">
+                                            <img src="{{ request.to_user.profile_picture.url }}" alt="{{ request.to_user.username }}" class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover; border: 2px solid #8b5cf6;">
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'friends:user_profile' request.to_user.id %}">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: linear-gradient(135deg, #8b5cf6 0%, #14b8a6 100%); color: white; text-decoration: none;">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                        </a>
+                                    {% endif %}
+                                    
+                                    <div>
+                                        <h6 class="mb-1" style="color: #333; font-weight: 600;">
+                                            <a href="{% url 'friends:user_profile' request.to_user.id %}" class="text-decoration-none" style="color: #8b5cf6;">{{ request.to_user.username }}</a>
+                                        </h6>
+                                        <small class="text-muted"><i class="bi bi-clock"></i> Sent {{ request.created_at|timesince }} ago</small>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="badge" style="background-color: #ffc107; color: #333;">⏳ Pending</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-send" style="font-size: 3rem; color: #8b5cf6; opacity: 0.3; display: block; margin-bottom: 15px;"></i>
+                            <h6 style="color: #333;">No sent requests!</h6>
+                            <small class="text-muted">You haven't sent any friend requests yet.</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                <a href="{% url 'friends:user_list' %}" class="btn" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border: none; border-radius: 10px; font-weight: 600;">
+                    <i class="bi bi-person-plus"></i> Find More Friends
+                </a>
+                <a href="{% url 'friends:friend_list' %}" class="btn btn-outline-secondary" style="border-radius: 10px; font-weight: 600;">
+                    <i class="bi bi-people"></i> View Friends
+                </a>
+                <a href="{% url 'posts:home' %}" class="btn btn-outline-secondary" style="border-radius: 10px; font-weight: 600;">
+                    <i class="bi bi-house-door"></i> Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

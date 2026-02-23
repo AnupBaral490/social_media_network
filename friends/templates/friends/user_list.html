@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="container py-4">
-    <h2 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-people" style="color: #667eea;"></i> Find Friends</h2>
+    <h2 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-people" style="color: #14b8a6;"></i> Find Friends</h2>
 
     <!-- Received Friend Requests -->
     {% if received_requests %}
@@ -37,7 +37,7 @@
     {% endif %}
 
     <!-- All Users -->
-    <h4 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-person-plus" style="color: #667eea;"></i> All Users</h4>
+    <h4 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-person-plus" style="color: #14b8a6;"></i> All Users</h4>
     {% if users_with_posts %}
         <div class="row">
             {% for item in users_with_posts %}
@@ -60,16 +60,9 @@
                             </div>
                             
                             <div class="d-grid gap-2 mt-auto">
-                                
-                                {% if item.user.id in sent_requests %}
-                                    <button class="btn btn-sm btn-secondary" disabled>
-                                        <i class="bi bi-clock"></i> Request Sent
-                                    </button>
-                                {% else %}
-                                    <a href="{% url 'friends:send_request' item.user.id %}" class="btn btn-sm btn-primary">
-                                        <i class="bi bi-person-plus"></i> Add Friend
-                                    </a>
-                                {% endif %}
+                                <a href="{% url 'friends:send_request' item.user.id %}" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-person-plus"></i> Add Friend
+                                </a>
                                 <a href="{% url 'friends:user_profile' item.user.id %}" class="btn btn-sm btn-outline-secondary">
                                     <i class="bi bi-arrow-right"></i> View Profile
                                 </a>
@@ -104,8 +97,12 @@
             {% endfor %}
         </div>
     {% else %}
-        <div class="alert alert-info text-center">
-            <i class="bi bi-info-circle"></i> No users to display. Everyone is your friend!
+        <div class="card text-center shadow-sm" style="border-radius: 15px;">
+            <div class="card-body p-5">
+                <i class="bi bi-inbox" style="font-size: 3.5rem; color: #14b8a6; opacity: 0.2; display: block; margin-bottom: 15px;"></i>
+                <h5 style="color: #333; font-weight: 700;">No users available to add!</h5>
+                <p class="text-muted mb-0">You're already friends with everyone or have pending requests with all available users.</p>
+            </div>
         </div>
     {% endif %}
 </div>

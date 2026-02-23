@@ -72,6 +72,17 @@ def profile(request):
     friendships = Friendship.objects.filter(Q(user1=user) | Q(user2=user))
     total_friends = friendships.count()
     
+    if request.method == 'POST':
+        from .forms import ProfileUpdateForm
+        profile_form = ProfileUpdateForm(request.POST, request.FILES, instance=user)
+        if profile_form.is_valid():
+            profile_form.save()
+            messages.success(request, 'Profile updated successfully!')
+            return redirect('accounts:profile')
+    else:
+        from .forms import ProfileUpdateForm
+        profile_form = ProfileUpdateForm(instance=user)
+    
     context = {
         'user': user,
         'posts': posts,
@@ -79,6 +90,7 @@ def profile(request):
         'total_posts': total_posts,
         'total_likes': total_likes,
         'total_friends': total_friends,
+        'profile_form': profile_form,
     }
     return render(request, 'accounts/profile.html', context)
 

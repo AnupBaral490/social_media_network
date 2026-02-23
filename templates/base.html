@@ -82,7 +82,7 @@
         }
         
         .card-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%) !important;
             color: white;
             border-radius: 0 !important;
             border-bottom: none;
@@ -97,24 +97,24 @@
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%) !important;
             border: none !important;
             border-radius: 10px;
             font-weight: 600;
             padding: 10px 20px;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
             transition: all 0.3s ease;
         }
         
         .btn-primary:hover {
-            background: linear-gradient(135deg, #5568d3 0%, #653a91 100%) !important;
+            background: linear-gradient(135deg, #0d9488 0%, #7c3aed 100%) !important;
             transform: translateY(-3px);
-            box-shadow: 0 6px 18px rgba(102, 126, 234, 0.4);
+            box-shadow: 0 6px 18px rgba(20, 184, 166, 0.4);
         }
         
         .btn-secondary {
             background-color: #e9ecef !important;
-            color: #667eea !important;
+            color: #14b8a6 !important;
             border: none !important;
             border-radius: 10px;
             font-weight: 600;
@@ -129,15 +129,15 @@
         
         .btn-outline-secondary {
             border: 2px solid #ddd !important;
-            color: #667eea !important;
+            color: #14b8a6 !important;
             border-radius: 10px;
             font-weight: 600;
             transition: all 0.3s ease;
         }
         
         .btn-outline-secondary:hover {
-            background-color: #f0f1ff !important;
-            border-color: #667eea !important;
+            background-color: #f0fdfa !important;
+            border-color: #14b8a6 !important;
             transform: translateY(-2px);
         }
         
@@ -178,14 +178,14 @@
         }
         
         .btn-outline-primary {
-            border: 2px solid #667eea !important;
-            color: #667eea !important;
+            border: 2px solid #14b8a6 !important;
+            color: #14b8a6 !important;
             border-radius: 10px;
             font-weight: 600;
         }
         
         .btn-outline-primary:hover {
-            background-color: #f0f1ff !important;
+            background-color: #f0fdfa !important;
             transform: translateY(-2px);
         }
         
@@ -195,7 +195,7 @@
         
         .post-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.2);
+            box-shadow: 0 12px 30px rgba(20, 184, 166, 0.2);
         }
         
         .like-btn {
@@ -220,26 +220,26 @@
         }
         
         .image-upload-area {
-            border: 2px dashed #667eea;
+            border: 2px dashed #14b8a6;
             border-radius: 15px;
             padding: 30px;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s ease;
-            background: linear-gradient(135deg, #f8f9ff 0%, #f0f1ff 100%);
+            background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 100%);
         }
         
         .image-upload-area:hover {
-            border-color: #764ba2;
-            background: linear-gradient(135deg, #f0f1ff 0%, #e8eaff 100%);
+            border-color: #8b5cf6;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ddd6fe 100%);
             transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.2);
+            box-shadow: 0 6px 15px rgba(20, 184, 166, 0.2);
         }
         
         .image-upload-area.drag-over {
-            border-color: #764ba2;
-            background: linear-gradient(135deg, #e8eaff 0%, #dfe3ff 100%);
-            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            border-color: #8b5cf6;
+            background: linear-gradient(135deg, #ddd6fe 0%, #c7d2fe 100%);
+            box-shadow: 0 8px 20px rgba(20, 184, 166, 0.3);
             transform: scale(1.02);
         }
         
@@ -276,8 +276,8 @@
         }
         
         .form-control:focus {
-            border-color: #667eea !important;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25) !important;
+            border-color: #14b8a6 !important;
+            box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.25) !important;
             transform: translateY(-2px);
         }
         
@@ -334,8 +334,17 @@
                 <a class="nav-link" href="{% url 'friends:user_list' %}">
                     <i class="bi bi-person-plus"></i> Find Friends
                 </a>
+                <a class="nav-link" href="{% url 'friends:pending_requests' %}">
+                    <i class="bi bi-clock-history"></i> Requests
+                </a>
                 <a class="nav-link" href="{% url 'friends:friend_list' %}">
                     <i class="bi bi-people"></i> Friends
+                </a>
+                <a class="nav-link" href="{% url 'chat:conversation_list' %}">
+                    <i class="bi bi-chat-dots"></i> Chat
+                    {% if unread_message_count > 0 %}
+                        <span class="badge bg-danger ms-1" style="background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%) !important;">{{ unread_message_count }}</span>
+                    {% endif %}
                 </a>
                 <a class="nav-link" href="{% url 'accounts:profile' %}">
                     <i class="bi bi-person-circle"></i> Profile

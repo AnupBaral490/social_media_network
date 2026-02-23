@@ -13,19 +13,22 @@
                         <!-- Profile Picture -->
                         <div class="col-md-3 text-center mb-4 mb-md-0">
                             {% if user.profile_picture %}
-                                <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="rounded-circle" style="width: 200px; height: 200px; object-fit: cover; border: 5px solid #667eea; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);">
+                                <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="rounded-circle" style="width: 200px; height: 200px; object-fit: cover; border: 5px solid #14b8a6; box-shadow: 0 4px 15px rgba(20, 184, 166, 0.3);">
                             {% else %}
-                                <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center" style="width: 200px; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center" style="width: 200px; height: 200px; background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white;">
                                     <i class="bi bi-person-fill" style="font-size: 5rem;"></i>
                                 </div>
                             {% endif %}
+                            <button class="btn btn-primary w-100 mt-3" data-bs-toggle="modal" data-bs-target="#editProfileModal" style="border-radius: 10px; font-weight: 600;">
+                                <i class="bi bi-pencil"></i> Edit Profile
+                            </button>
                         </div>
                         
                         <!-- Profile Info -->
                         <div class="col-md-6">
                             <h1 class="mb-2" style="color: #333; font-weight: 700;">{{ user.username }}</h1>
                             {% if user.first_name or user.last_name %}
-                                <h5 style="color: #667eea; font-weight: 600;" class="mb-3">{{ user.first_name }} {{ user.last_name }}</h5>
+                                <h5 style="color: #14b8a6; font-weight: 600;" class="mb-3">{{ user.first_name }} {{ user.last_name }}</h5>
                             {% endif %}
                             {% if user.bio %}
                                 <p class="text-muted mb-3" style="font-size: 1.05rem; line-height: 1.6;">{{ user.bio }}</p>
@@ -33,10 +36,10 @@
                                 <p class="text-muted fst-italic mb-3">No bio added yet</p>
                             {% endif %}
                             <p class="text-muted mb-2">
-                                <i class="bi bi-envelope" style="color: #667eea;"></i> <strong>{{ user.email }}</strong>
+                                <i class="bi bi-envelope" style="color: #14b8a6;"></i> <strong>{{ user.email }}</strong>
                             </p>
                             <p class="text-muted mb-0">
-                                <i class="bi bi-calendar-event" style="color: #667eea;"></i> Joined <strong>{{ user.date_joined|date:"M d, Y" }}</strong>
+                                <i class="bi bi-calendar-event" style="color: #14b8a6;"></i> Joined <strong>{{ user.date_joined|date:"M d, Y" }}</strong>
                             </p>
                         </div>
                         
@@ -44,11 +47,11 @@
                         <div class="col-md-3">
                             <div class="text-center">
                                 <div class="mb-4">
-                                    <div style="font-size: 2.5rem; font-weight: 700; color: #667eea;">{{ total_posts }}</div>
+                                    <div style="font-size: 2.5rem; font-weight: 700; color: #14b8a6;">{{ total_posts }}</div>
                                     <p class="text-muted mb-0"><i class="bi bi-file-post"></i> Posts</p>
                                 </div>
                                 <div class="mb-4">
-                                    <div style="font-size: 2.5rem; font-weight: 700; color: #764ba2;">{{ total_friends }}</div>
+                                    <div style="font-size: 2.5rem; font-weight: 700; color: #8b5cf6;">{{ total_friends }}</div>
                                     <p class="text-muted mb-0"><i class="bi bi-people"></i> Friends</p>
                                 </div>
                                 <div>
@@ -95,13 +98,29 @@
                             <div class="card post-card shadow-sm mb-4" style="border: none; border-radius: 15px; transition: all 0.3s ease;">
                                 <div class="card-body p-4">
                                     <div class="d-flex justify-content-between align-items-start mb-3">
-                                        <div>
-                                            <h5 class="card-title mb-1" style="color: #333; font-weight: 600;">
-                                                <i class="bi bi-person-circle" style="color: #667eea;"></i> {{ post.author.username }}
-                                            </h5>
-                                            <small class="text-muted">
-                                                <i class="bi bi-clock"></i> {{ post.created_at|timesince }} ago
-                                            </small>
+                                        <div class="d-flex gap-3 flex-grow-1">
+                                            <!-- Profile Picture -->
+                                            {% if post.author.profile_picture %}
+                                                <a href="{% url 'friends:user_profile' post.author.id %}">
+                                                    <img src="{{ post.author.profile_picture.url }}" alt="{{ post.author.username }}" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover; border: 2px solid #14b8a6; flex-shrink: 0;">
+                                                </a>
+                                            {% else %}
+                                                <a href="{% url 'friends:user_profile' post.author.id %}">
+                                                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; text-decoration: none; flex-shrink: 0;">
+                                                        <i class="bi bi-person-fill"></i>
+                                                    </div>
+                                                </a>
+                                            {% endif %}
+                                            
+                                            <!-- Author Info -->
+                                            <div>
+                                                <h5 class="card-title mb-1" style="color: #333; font-weight: 700;">
+                                                    {{ post.author.username }}
+                                                </h5>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-clock"></i> {{ post.created_at|timesince }} ago
+                                                </small>
+                                            </div>
                                         </div>
                                         <form method="post" action="{% url 'posts:delete' post.pk %}" class="d-inline">
                                             {% csrf_token %}
@@ -131,7 +150,7 @@
                                                 {{ post.comment_count }}
                                             </a>
                                         </div>
-                                        <a href="{% url 'posts:detail' post.pk %}" class="btn btn-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-weight: 600;">
+                                        <a href="{% url 'posts:detail' post.pk %}" class="btn btn-sm" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border: none; border-radius: 10px; font-weight: 600;">
                                             View Post <i class="bi bi-arrow-right"></i>
                                         </a>
                                     </div>
@@ -141,10 +160,10 @@
                     {% else %}
                         <div class="card text-center shadow-sm" style="border: none; border-radius: 15px;">
                             <div class="card-body p-5">
-                                <i class="bi bi-file-post" style="font-size: 3rem; color: #667eea; opacity: 0.3;"></i>
+                                <i class="bi bi-file-post" style="font-size: 3rem; color: #14b8a6; opacity: 0.3;"></i>
                                 <h5 class="mt-3 mb-2" style="color: #333;">No posts yet!</h5>
                                 <p class="text-muted mb-0">Start sharing your thoughts and moments with the community.</p>
-                                <a href="{% url 'posts:home' %}" class="btn mt-3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px; font-weight: 600;">
+                                <a href="{% url 'posts:home' %}" class="btn mt-3" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border-radius: 10px; font-weight: 600;">
                                     <i class="bi bi-pencil-square"></i> Create Your First Post
                                 </a>
                             </div>
@@ -171,7 +190,7 @@
                                             <h6 class="mb-1" style="color: #333; font-weight: 600;"><i class="bi bi-house-door"></i> Go to Home</h6>
                                             <small class="text-muted">View your news feed</small>
                                         </div>
-                                        <i class="bi bi-arrow-right" style="color: #667eea;"></i>
+                                        <i class="bi bi-arrow-right" style="color: #14b8a6;"></i>
                                     </div>
                                 </a>
                                 
@@ -181,7 +200,7 @@
                                             <h6 class="mb-1" style="color: #333; font-weight: 600;"><i class="bi bi-person-plus"></i> Find Friends</h6>
                                             <small class="text-muted">Discover new people to connect with</small>
                                         </div>
-                                        <i class="bi bi-arrow-right" style="color: #667eea;"></i>
+                                        <i class="bi bi-arrow-right" style="color: #14b8a6;"></i>
                                     </div>
                                 </a>
                                 
@@ -191,7 +210,7 @@
                                             <h6 class="mb-1" style="color: #333; font-weight: 600;"><i class="bi bi-people"></i> My Friends</h6>
                                             <small class="text-muted">View your friend list</small>
                                         </div>
-                                        <i class="bi bi-arrow-right" style="color: #667eea;"></i>
+                                        <i class="bi bi-arrow-right" style="color: #14b8a6;"></i>
                                     </div>
                                 </a>
                             </div>
@@ -217,28 +236,169 @@
 
 <style>
     .nav-pills .nav-link.active {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%) !important;
         color: white !important;
         box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
     }
     
     .nav-pills .nav-link {
-        color: #667eea !important;
+        color: #14b8a6 !important;
         transition: all 0.3s ease;
     }
     
     .nav-pills .nav-link:hover {
-        background-color: #f0f1ff !important;
+        background-color: #f0fdfa !important;
         transform: translateY(-2px);
     }
     
     .post-card:hover {
         transform: translateY(-8px);
-        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2) !important;
+        box-shadow: 0 8px 20px rgba(20, 184, 166, 0.2) !important;
     }
     
     .list-group-item:hover {
-        background-color: #f8f9ff;
+        background-color: #f0fdfa;
     }
 </style>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="border: none; border-radius: 15px;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border: none; border-radius: 15px 15px 0 0;">
+                <h5 class="modal-title" id="editProfileModalLabel" style="font-weight: 700;">
+                    <i class="bi bi-pencil-square"></i> Edit Profile
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="id_profile_picture" class="form-label" style="font-weight: 600; color: #333;"><i class="bi bi-image" style="color: #14b8a6;"></i> Profile Picture</label>
+                        <div class="profile-upload-area" style="border: 2px dashed #14b8a6; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.3s ease; background-color: #f0fdfa;" id="profile-upload-area">
+                            <i class="bi bi-cloud-arrow-up" style="font-size: 2rem; color: #14b8a6;"></i>
+                            <p class="mt-2 mb-0" style="font-weight: 600; color: #333;"><strong>Click to upload</strong> or drag and drop</p>
+                            <small class="text-muted d-block">PNG, JPG up to 5MB</small>
+                        </div>
+                        {{ profile_form.profile_picture }}
+                        <div id="profile-picture-preview" style="margin-top: 15px; text-align: center; display: none;">
+                            <img id="profile-picture-img" style="max-width: 100%; max-height: 300px; border-radius: 10px;">
+                            <button type="button" id="remove-profile-picture-btn" class="btn btn-sm btn-danger mt-2" style="border-radius: 10px;">
+                                <i class="bi bi-trash"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="id_first_name" class="form-label" style="font-weight: 600; color: #333;"><i class="bi bi-person" style="color: #14b8a6;"></i> First Name</label>
+                        {{ profile_form.first_name }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="id_last_name" class="form-label" style="font-weight: 600; color: #333;"><i class="bi bi-person" style="color: #14b8a6;"></i> Last Name</label>
+                        {{ profile_form.last_name }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="id_bio" class="form-label" style="font-weight: 600; color: #333;"><i class="bi bi-chat-left-text" style="color: #14b8a6;"></i> Bio</label>
+                        {{ profile_form.bio }}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary" style="border-radius: 10px; font-weight: 700; padding: 12px; font-size: 1rem;">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 10px; font-weight: 600;">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #id_profile_picture {
+        display: none;
+    }
+    
+    .profile-upload-area:hover {
+        border-color: #8b5cf6;
+        background-color: #f0fdfa;
+    }
+    
+    .profile-upload-area.drag-over {
+        border-color: #8b5cf6;
+        background-color: #e0f2fe;
+        box-shadow: 0 0 10px rgba(20, 184, 166, 0.3);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const uploadArea = document.getElementById('profile-upload-area');
+        const fileInput = document.getElementById('id_profile_picture');
+        const previewContainer = document.getElementById('profile-picture-preview');
+        const previewImg = document.getElementById('profile-picture-img');
+        const removeBtn = document.getElementById('remove-profile-picture-btn');
+        
+        if (!uploadArea || !fileInput) return;
+        
+        // Click to upload
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                previewProfilePicture();
+            }
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', previewProfilePicture);
+        
+        function previewProfilePicture() {
+            const file = fileInput.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                    uploadArea.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                resetPreview();
+            }
+        }
+        
+        removeBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            resetPreview();
+        });
+        
+        function resetPreview() {
+            previewContainer.style.display = 'none';
+            uploadArea.style.display = 'block';
+        }
+    });
+</script>
+
 {% endblock %}

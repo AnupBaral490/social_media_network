@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages - Social Network{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-chat-dots" style="color: #14b8a6;"></i> Messages</h2>
+
+    {% if conversations_data %}
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                {% for item in conversations_data %}
+                    <a href="{% url 'chat:conversation_detail' item.other_participant.id %}" class="text-decoration-none">
+                        <div class="card mb-3 shadow-sm" style="border-radius: 15px; border: 1px solid #e0e0e0; transition: all 0.3s ease;">
+                            <div class="card-body p-3">
+                                <div class="d-flex justify-content-between align-items-start gap-3">
+                                    <div class="d-flex align-items-center gap-3" style="flex-grow: 1;">
+                                        <!-- Profile Picture -->
+                                        {% if item.other_participant.profile_picture %}
+                                            <img src="{{ item.other_participant.profile_picture.url }}" alt="{{ item.other_participant.username }}" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover; border: 2px solid #14b8a6;">
+                                        {% else %}
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 60px; height: 60px; background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; font-size: 1.2rem;">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        <!-- Message Info -->
+                                        <div style="flex-grow: 1;">
+                                            <h6 class="mb-1" style="color: #333; font-weight: 600;">{{ item.other_participant.username }}</h6>
+                                            {% if item.last_message %}
+                                                <p class="mb-0 text-muted text-truncate" style="font-size: 0.9rem;">
+                                                    {% if item.last_message.sender == user %}
+                                                        <strong>You:</strong> {{ item.last_message.content|truncatewords:10 }}
+                                                    {% else %}
+                                                        {{ item.last_message.content|truncatewords:10 }}
+                                                    {% endif %}
+                                                </p>
+                                                <small class="text-muted"><i class="bi bi-clock"></i> {{ item.last_message.created_at|timesince }} ago</small>
+                                            {% else %}
+                                                <p class="mb-0 text-muted" style="font-size: 0.9rem;"><em>No messages yet</em></p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Unread Badge -->
+                                    {% if item.unread_count > 0 %}
+                                        <div style="text-align: center;">
+                                            <span class="badge" style="background-color: #14b8a6; padding: 8px 12px; font-size: 0.85rem;">{{ item.unread_count }}</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="card shadow-sm" style="border-radius: 15px;">
+            <div class="card-body text-center p-5">
+                <i class="bi bi-chat-dots" style="font-size: 3.5rem; color: #14b8a6; opacity: 0.2; display: block; margin-bottom: 15px;"></i>
+                <h5 style="color: #333; font-weight: 700;">No conversations yet!</h5>
+                <p class="text-muted mb-3">Start chatting with your friends by going to your <a href="{% url 'friends:friend_list' %}" style="color: #14b8a6; text-decoration: none; font-weight: 600;">friends list</a>.</p>
+                <a href="{% url 'friends:friend_list' %}" class="btn" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border: none; border-radius: 10px; font-weight: 600;">
+                    <i class="bi bi-people"></i> View Friends
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

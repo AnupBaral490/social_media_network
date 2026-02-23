@@ -15,14 +15,14 @@
                     <form method="post" enctype="multipart/form-data" id="post-form">
                         {% csrf_token %}
                         <div class="mb-4">
-                            <label for="id_content" class="form-label"><i class="bi bi-chat-left-text" style="color: #667eea;"></i> What's on your mind?</label>
+                            <label for="id_content" class="form-label"><i class="bi bi-chat-left-text" style="color: #14b8a6;"></i> What's on your mind?</label>
                             {{ form.content }}
                         </div>
                         
                         <div class="mb-4">
-                            <label class="form-label"><i class="bi bi-image" style="color: #667eea;"></i> Add Photo (optional)</label>
+                            <label class="form-label"><i class="bi bi-image" style="color: #14b8a6;"></i> Add Photo (optional)</label>
                             <div class="image-upload-area" id="upload-area">
-                                <i class="bi bi-cloud-arrow-up" style="font-size: 2.5rem; color: #667eea; display: block; margin-bottom: 10px;"></i>
+                                <i class="bi bi-cloud-arrow-up" style="font-size: 2.5rem; color: #14b8a6; display: block; margin-bottom: 10px;"></i>
                                 <p class="mt-2 mb-0" style="font-weight: 600; color: #333;"><strong>Click to upload</strong> or drag and drop</p>
                                 <small class="text-muted d-block mt-2">PNG, JPG, GIF up to 10MB</small>
                             </div>
@@ -43,19 +43,34 @@
             </div>
 
             <!-- Posts Feed -->
-            <h4 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-newspaper" style="color: #667eea;"></i> News Feed</h4>
+            <h4 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-newspaper" style="color: #14b8a6;"></i> News Feed</h4>
             {% for post in posts %}
                 <div class="card post-card shadow-sm mb-4">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
-                            <div>
-                                <h5 class="card-title mb-1" style="color: #333; font-weight: 700;">
-                                    <i class="bi bi-person-circle" style="color: #667eea;"></i> 
-                                    <a href="{% url 'friends:user_profile' post.author.id %}" class="text-decoration-none" style="color: #667eea; font-weight: 700;">{{ post.author.username }}</a>
-                                </h5>
-                                <small class="text-muted">
-                                    <i class="bi bi-clock"></i> {{ post.created_at|timesince }} ago
-                                </small>
+                            <div class="d-flex gap-3 flex-grow-1">
+                                <!-- Profile Picture -->
+                                {% if post.author.profile_picture %}
+                                    <a href="{% url 'friends:user_profile' post.author.id %}">
+                                        <img src="{{ post.author.profile_picture.url }}" alt="{{ post.author.username }}" class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover; border: 2px solid #14b8a6;">
+                                    </a>
+                                {% else %}
+                                    <a href="{% url 'friends:user_profile' post.author.id %}">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; font-size: 0.8rem; text-decoration: none;">
+                                            <i class="bi bi-person-fill"></i>
+                                        </div>
+                                    </a>
+                                {% endif %}
+                                
+                                <!-- Author Info -->
+                                <div>
+                                    <h5 class="card-title mb-1" style="color: #333; font-weight: 700;">
+                                        <a href="{% url 'friends:user_profile' post.author.id %}" class="text-decoration-none" style="color: #14b8a6; font-weight: 700;">{{ post.author.username }}</a>
+                                    </h5>
+                                    <small class="text-muted">
+                                        <i class="bi bi-clock"></i> {{ post.created_at|timesince }} ago
+                                    </small>
+                                </div>
                             </div>
                             {% if post.author == user %}
                                 <form method="post" action="{% url 'posts:delete' post.pk %}" class="d-inline">
@@ -78,7 +93,7 @@
                         <hr style="border-color: #e0e0e0; margin: 15px 0;">
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                             <div class="d-flex flex-wrap gap-2">
-                                <a href="{% url 'posts:like' post.pk %}" class="btn btn-sm like-btn" style="{% if post.pk in user_likes %}background-color: #ffe0e0; color: #dc3545;{% else %}background-color: #f0f0f0; color: #667eea;{% endif %}">
+                                <a href="{% url 'posts:like' post.pk %}" class="btn btn-sm like-btn" style="{% if post.pk in user_likes %}background-color: #ffe0e0; color: #dc3545;{% else %}background-color: #f0f0f0; color: #14b8a6;{% endif %}">
                                     <i class="bi bi-heart{% if post.pk in user_likes %}-fill{% endif %}"></i> 
                                     {{ post.like_count }}
                                 </a>
@@ -96,7 +111,7 @@
             {% empty %}
                 <div class="card text-center shadow-sm">
                     <div class="card-body p-5">
-                        <i class="bi bi-chat-dots-fill" style="font-size: 3.5rem; color: #667eea; opacity: 0.2; display: block; margin-bottom: 15px;"></i>
+                        <i class="bi bi-chat-dots-fill" style="font-size: 3.5rem; color: #14b8a6; opacity: 0.2; display: block; margin-bottom: 15px;"></i>
                         <h5 style="color: #333; font-weight: 700;">No posts yet!</h5>
                         <p class="text-muted mb-0" style="font-size: 1.05rem;">Create your first post above or make some friends to see their posts.</p>
                     </div>

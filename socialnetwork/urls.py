@@ -24,6 +24,7 @@ urlpatterns = [
     path('', include('posts.urls')),
     path('accounts/', include('accounts.urls')),
     path('friends/', include('friends.urls')),
+    path('chat/', include('chat.urls')),
 ]
 
 if settings.DEBUG:
