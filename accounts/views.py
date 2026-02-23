@@ -1,11 +1,13 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.views.generic import CreateView
 from django.urls import reverse_lazy
 from django.contrib import messages
 from .models import User
 from .forms import SignUpForm
+from posts.models import Post, Like
 
 
 class SignUpView(CreateView):
@@ -46,6 +48,39 @@ def login_view(request):
     else:
         form = AuthenticationForm()
     return render(request, 'accounts/login.html', {'form': form})
+
+
+def logout_view(request):
+    logout(request)
+    messages.success(request, 'You have been logged out successfully!')
+    return redirect('accounts:login')
+
+
+@login_required
+def profile(request):
+    user = request.user
+    posts = Post.objects.filter(author=user).order_by('-created_at')
+    user_likes = set(Like.objects.filter(user=user).values_list('post_id', flat=True))
+    
+    # Get statistics
+    total_posts = posts.count()
+    total_likes = Like.objects.filter(post__author=user).count()
+    total_friends = 0
+    
+    from friends.models import Friendship
+    from django.db.models import Q
+    friendships = Friendship.objects.filter(Q(user1=user) | Q(user2=user))
+    total_friends = friendships.count()
+    
+    context = {
+        'user': user,
+        'posts': posts,
+        'user_likes': user_likes,
+        'total_posts': total_posts,
+        'total_likes': total_likes,
+        'total_friends': total_friends,
+    }
+    return render(request, 'accounts/profile.html', context)
 
 
 def logout_view(request):

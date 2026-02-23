@@ -3,37 +3,44 @@
 {% block title %}Friends - Social Network{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-10 mx-auto">
-        <h2 class="mb-4"><i class="bi bi-people-fill"></i> My Friends</h2>
+<div class="container py-4">
+    <h2 class="mb-4" style="color: #333; font-weight: 700;"><i class="bi bi-people-fill" style="color: #667eea;"></i> My Friends</h2>
         
-        {% if friends %}
-            <div class="row">
-                {% for friend in friends %}
-                    <div class="col-md-4 mb-3">
-                        <div class="card">
-                            <div class="card-body text-center">
-                                <h5 class="card-title">
-                                    <i class="bi bi-person-circle"></i> {{ friend.username }}
-                                </h5>
-                                {% if friend.first_name or friend.last_name %}
-                                    <p class="text-muted">
-                                        {{ friend.first_name }} {{ friend.last_name }}
-                                    </p>
-                                {% endif %}
-                                <a href="{% url 'friends:user_profile' friend.id %}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-person-badge"></i> View Profile
-                                </a>
-                            </div>
+    {% if friends %}
+        <div class="row g-4">
+            {% for friend in friends %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100" style="border: none; border-radius: 15px; overflow: hidden; transition: all 0.3s ease;">
+                        <div class="card-body text-center p-4">
+                            {% if friend.profile_picture %}
+                                <img src="{{ friend.profile_picture.url }}" alt="{{ friend.username }}" class="rounded-circle mb-3" style="width: 100px; height: 100px; object-fit: cover; border: 3px solid #667eea;">
+                            {% else %}
+                                <div class="rounded-circle mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                    <i class="bi bi-person-fill" style="font-size: 2.5rem;"></i>
+                                </div>
+                            {% endif %}
+                            <h5 class="card-title mb-1" style="color: #333; font-weight: 700;">
+                                {{ friend.username }}
+                            </h5>
+                            {% if friend.first_name or friend.last_name %}
+                                <p class="text-muted small mb-3" style="font-size: 0.9rem;">
+                                    {{ friend.first_name }} {{ friend.last_name }}
+                                </p>
+                            {% endif %}
+                            <a href="{% url 'friends:user_profile' friend.id %}" class="btn btn-primary w-100" style="border-radius: 10px; font-weight: 600;">
+                                <i class="bi bi-person-badge"></i> View Profile
+                            </a>
                         </div>
                     </div>
-                {% endfor %}
-            </div>
+                </div>
+            {% endfor %}
+        </div>
         {% else %}
-            <div class="card">
-                <div class="card-body text-center">
-                    <h5>No friends yet!</h5>
-                    <p class="text-muted">Start making friends by visiting the <a href="{% url 'friends:user_list' %}">Find Friends</a> page.</p>
+            <div class="card shadow-sm text-center" style="border: none; border-radius: 15px;">
+                <div class="card-body p-5">
+                    <i class="bi bi-people" style="font-size: 3.5rem; color: #667eea; opacity: 0.2; display: block; margin-bottom: 15px;"></i>
+                    <h5 style="color: #333; font-weight: 700;">No friends yet!</h5>
+                    <p class="text-muted mb-0">Start making friends by visiting the <a href="{% url 'friends:user_list' %}" style="color: #667eea; text-decoration: none; font-weight: 600;">Find Friends</a> page.</p>
                 </div>
             </div>
         {% endif %}
