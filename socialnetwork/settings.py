@@ -129,3 +129,7 @@ AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'posts:home'
 LOGOUT_REDIRECT_URL = 'accounts:login'
+
+# Agora Configuration
+AGORA_APP_ID = '7b786ea5851f45aaac75cb17f64fe1cd'  # Get this from https://console.agora.io
+AGORA_APP_CERTIFICATE = 'f3ac5d5da5e44256aea2d37445cec6ff'  # Optional for token generation

@@ -30,6 +30,9 @@
                         <a href="{% url 'chat:conversation_list' %}" class="btn btn-outline-secondary btn-sm" style="border-radius: 10px;">
                             <i class="bi bi-arrow-left"></i> Back
                         </a>
+                        <button type="button" class="btn btn-sm" id="call-btn" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border: none; border-radius: 10px; font-weight: 600;">
+                            <i class="bi bi-telephone-fill"></i> Call
+                        </button>
                     </div>
                 </div>
             </div>
@@ -41,7 +44,7 @@
                         {% for message in messages %}
                             {% if message.sender == user %}
                                 <!-- Sent Message -->
-                                <div class="mb-3 d-flex justify-content-end">
+                                <div class="mb-3 d-flex justify-content-end" data-message-id="{{ message.id }}">
                                     <div style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; padding: 12px 16px; border-radius: 15px 15px 0 15px; max-width: 70%;">
                                         <p class="mb-1" style="word-wrap: break-word;">{{ message.content }}</p>
                                         <small style="opacity: 0.8;"><i class="bi bi-clock"></i> {{ message.created_at|time:"H:i" }}</small>
@@ -49,7 +52,7 @@
                                 </div>
                             {% else %}
                                 <!-- Received Message -->
-                                <div class="mb-3 d-flex justify-content-start">
+                                <div class="mb-3 d-flex justify-content-start" data-message-id="{{ message.id }}">
                                     <div style="background-color: #f0f0f0; color: #333; padding: 12px 16px; border-radius: 15px 15px 15px 0; max-width: 70%;">
                                         <p class="mb-1" style="word-wrap: break-word;">{{ message.content }}</p>
                                         <small class="text-muted"><i class="bi bi-clock"></i> {{ message.created_at|time:"H:i" }}</small>
@@ -58,7 +61,7 @@
                             {% endif %}
                         {% endfor %}
                     {% else %}
-                        <div class="text-center py-5">
+                        <div class="text-center py-5" data-empty-state>
                             <i class="bi bi-chat-dots" style="font-size: 2.5rem; color: #14b8a6; opacity: 0.2; display: block; margin-bottom: 10px;"></i>
                             <small class="text-muted">No messages yet. Start the conversation!</small>
                         </div>
@@ -69,7 +72,7 @@
             <!-- Message Input -->
             <div class="card shadow-sm" style="border-radius: 15px;">
                 <div class="card-body p-3">
-                    <form method="POST">
+                    <form method="POST" id="message-form">
                         {% csrf_token %}
                         <div class="d-flex gap-2">
                             <textarea 
@@ -80,7 +83,7 @@
                                 required 
                                 style="border-radius: 12px; border: 2px solid #e0e0e0; padding: 12px; font-size: 0.95rem;"
                             ></textarea>
-                            <button type="submit" class="btn" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border: none; border-radius: 12px; font-weight: 600; padding: 0 25px;">
+                            <button type="submit" class="btn" style="background: linear-gradient(135deg, #14b8a6 0%, #8b5cf6 100%); color: white; border: none; border-radius: 12px; font-weight: 600; padding: 0 25px; align-self: flex-end;">
                                 <i class="bi bi-send-fill"></i> Send
                             </button>
                         </div>
@@ -93,16 +96,57 @@
 
 <script>
     // Auto-scroll to bottom on load
-    window.addEventListener('load', function() {
+    function scrollToBottom() {
         const container = document.getElementById('messages-container');
         if (container) {
             container.scrollTop = container.scrollHeight;
         }
-    });
+    }
     
-    // Auto-refresh messages every 2 seconds
-    setInterval(function() {
-        location.reload();
-    }, 3000);
+    window.addEventListener('load', scrollToBottom);
+    
+    // Fetch new messages without reloading page
+    let lastMessageId = null;
+    
+    function fetchNewMessages() {
+        const container = document.getElementById('messages-container');
+        if (!container) return;
+        
+        const currentMessages = container.querySelectorAll('[data-message-id]');
+        if (currentMessages.length > 0) {
+            lastMessageId = currentMessages[currentMessages.length - 1].getAttribute('data-message-id');
+        }
+        
+        fetch(window.location.pathname + '?ajax=1&last_id=' + (lastMessageId || 0))
+            .then(response => response.json())
+            .then(data => {
+                if (data.messages && data.messages.length > 0) {
+                    const container = document.getElementById('messages-container');
+                    
+                    // Clear empty state if exists
+                    const emptyState = container.querySelector('[data-empty-state]');
+                    if (emptyState) {
+                        emptyState.remove();
+                    }
+                    
+                    // Add new messages
+                    data.messages.forEach(msg => {
+                        if (!document.querySelector(`[data-message-id="${msg.id}"]`)) {
+                            container.innerHTML += msg.html;
+                            lastMessageId = msg.id;
+                        }
+                    });
+                    
+                    scrollToBottom();
+                }
+            })
+            .catch(err => console.log('Message fetch error:', err));
+    }
+    
+    // Poll for new messages every 2 seconds
+    setInterval(fetchNewMessages, 2000);
 </script>
+
+<!-- Include Call Interface -->
+{% include "chat/call_interface.html" %}
 {% endblock %}
