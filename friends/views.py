@@ -123,22 +123,16 @@ def friend_list(request):
 @login_required
 def user_profile(request, user_id):
     profile_user = get_object_or_404(User, id=user_id)
-    
-    # Check if they are friends or if it's the current user's profile
-    is_friend = False
     is_own_profile = (request.user == profile_user)
     
+    # Check if they are friends
+    is_friend = False
     if not is_own_profile:
         friendships = Friendship.objects.filter(
             (Q(user1=request.user) & Q(user2=profile_user)) |
             (Q(user1=profile_user) & Q(user2=request.user))
         )
         is_friend = friendships.exists()
-        
-        # If not friends, redirect to user list
-        if not is_friend:
-            messages.warning(request, 'You can only view profiles of your friends.')
-            return redirect('friends:user_list')
     
     # Get all posts by this user
     posts = Post.objects.filter(author=profile_user).order_by('-created_at')
@@ -151,6 +145,7 @@ def user_profile(request, user_id):
         'posts': posts,
         'user_likes': user_likes,
         'is_own_profile': is_own_profile,
+        'is_friend': is_friend,
         'post_count': posts.count(),
     }
     return render(request, 'friends/user_profile.html', context)
